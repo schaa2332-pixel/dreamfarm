@@ -79,8 +79,9 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-o
 <style>
 nav{position:fixed;left:0;top:0;bottom:0;width:76px;background:var(--card);border-right:1px solid var(--line);display:flex;padding-top:10px;overflow-y:auto}
 nav div{display:flex;flex-direction:column;width:100%}
-nav a{text-align:center;padding:16px 0;font-size:17px;color:var(--mute);text-decoration:none;border-left:3px solid transparent}
-nav a[aria-current="page"]{color:var(--ink);border-left-color:var(--blue);font-weight:700;background:var(--chip)}
+nav div{gap:6px;padding:0 6px}
+nav a{text-align:center;padding:14px 0;font-size:17px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+nav a[aria-current="page"]{color:#fff;background:var(--blue);border-color:var(--blue);font-weight:700}
 </style>
 <nav><div id="tabs"></div></nav>
 
