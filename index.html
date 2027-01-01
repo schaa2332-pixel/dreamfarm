@@ -143,7 +143,7 @@ function drawRes(q){
 }
 
 const gradeLine=r=>`<tr><td>${esc(r.id4)}</td><td>${fmt(r.date)}</td><td>${esc(r.grade)}</td><td>${r.wt??'-'}</td><td>${r.mar??'-'}</td></tr>`;
-const slTbl=l=>`<div class="wrap"><table><tr><th>번호</th><th>도축</th><th>등급</th><th>도체kg</th><th>근내</th></tr>${l.map(gradeLine).join('')}</table></div>`;
+const slTbl=l=>{l=l.slice().sort((x,y)=>y.date.localeCompare(x.date));return `<div class="wrap"><table><tr><th>번호</th><th>도축</th><th>등급</th><th>도체kg</th><th>근내</th></tr>${l.map(gradeLine).join('')}</table></div>`};
 V.detail=key=>{
  const a=byKey[key];if(!a)return'<div class="card">개체를 찾을 수 없습니다.</div>';
  const rt=sortRoute(A),ix=rt.findIndex(x=>x.key===key),pv=rt[ix-1],nx=rt[ix+1];
@@ -159,14 +159,14 @@ V.detail=key=>{
   ${b.due&&st!=='post'?`<dt>분만예정</dt><dd>${esc(b.due)} ${(()=>{const d=days(pd(b.due),today);return st==='preg'?(d<0?`<span class="pill red">${-d}일 지남</span>`:'('+d+'일 남음)'):'(감정 후 확정)'})()}</dd>`:''}
   ${v?`<dt>럼피스킨</dt><dd>${md(iso(v.s))} ~ ${md(iso(v.e))} · ${esc(v.st)}</dd>`:''}
   <dt>분만</dt><dd>${b.calves||0}회${b.lastCalving?', 최근 '+esc(b.lastCalving):''}</dd></dl></div>`}
- if(a.calves&&a.calves.length)s+=`<div class="card"><h2>새끼</h2><div class="wrap"><table class="cmp"><tr><th>번호</th><th>출생</th><th>성별</th><th>KPN</th><th>현황</th></tr>${a.calves.map(c=>`<tr><td>${esc(c.id4)}</td><td>${fmt(c.birth)}</td><td>${esc(c.sex)}</td><td>${esc(c.kpn)}</td><td class="n" style="color:var(--${/도축|판매/.test(c.status)?'red':'blue'})">${esc(c.status)}</td></tr>`).join('')}</table></div></div>`;
+ if(a.calves&&a.calves.length)s+=`<div class="card"><h2>후대</h2><div class="wrap"><table class="cmp"><tr><th>번호</th><th>출생</th><th>성별</th><th>KPN</th><th>현황</th></tr>${a.calves.slice().sort((x,y)=>(y.birth||'').localeCompare(x.birth||'')).map(c=>`<tr><td>${esc(c.id4)}</td><td>${fmt(c.birth)}</td><td>${esc(c.sex)}</td><td>${esc(c.kpn)}</td><td class="n" style="color:var(--${/도축|판매/.test(c.status)?'red':'blue'})">${esc(c.status)}</td></tr>`).join('')}</table></div></div>`;
  {const kids=a.id12?DATA.slaughter.filter(r=>r.mom12===a.id12):[];
-  if(kids.length)s+=`<div class="card"><h2>새끼 도축성적</h2>${slTbl(kids)}</div>`;
+  if(kids.length)s+=`<div class="card"><h2>후대 도축성적</h2>${slTbl(kids)}</div>`;
   const sib=a.mom12?DATA.slaughter.filter(r=>r.mom12===a.mom12&&r.id12!==a.id12):[];
   if(sib.length)s+=`<div class="card"><h2>형매 도축성적 <span class="muted small">(어미 ${esc(a.mom)})</span></h2>${slTbl(sib)}</div>`}
  s+=`<div class="card"><h2>치료</h2>${a.tx&&a.tx.length?`<div class="wrap"><table><tr><th>날짜</th><th>증상</th><th>투여</th></tr>${a.tx.map(t=>`<tr><td>${md(t.date)}</td><td>${esc(t.sym)}</td><td>${esc(t.drug||'-')}</td></tr>`).join('')}</table></div>`:'<span class="muted">기록 없음</span>'}</div>`;
  {const cs=(DATA.calvings||[]).filter(c=>a.id4&&c.mom===a.id4&&c.note).sort((x,y)=>(y.actual||y.birth).localeCompare(x.actual||x.birth)).slice(0,4);
-  if(a.note||cs.length)s+=`<div class="card"><h2>비고</h2>${a.note?`<p style="margin:0 0 10px;font-size:14px">${esc(a.note)}</p>`:''}${cs.map(c=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:14px"><b>${md(c.actual||c.birth)} 분만</b> <span class="muted small">새끼 ${esc(c.calf)} · ${esc(c.sex)}</span><div class="muted" style="margin-top:2px">${esc(c.note)}</div></div>`).join('')}</div>`}
+  if(a.note||cs.length)s+=`<div class="card"><h2>비고</h2>${a.note?`<p style="margin:0 0 10px;font-size:14px">${esc(a.note)}</p>`:''}${cs.map(c=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:14px"><b>${md(c.actual||c.birth)} 분만</b> <span class="muted small">후대 ${esc(c.calf)} · ${esc(c.sex)}</span><div class="muted" style="margin-top:2px">${esc(c.note)}</div></div>`).join('')}</div>`}
  return s};
 
 V.breed=()=>{
