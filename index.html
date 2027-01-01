@@ -174,9 +174,9 @@ V.breed=()=>{
  return `<div class="tiles"><div class="tile"><b>${l.length}</b><span>번식우</span></div><div class="tile blue"><b>${n(a=>a.br&&aiState(a)==='preg')}</b><span>임신</span></div></div>
  <div class="card"><h2>번식우 ${l.length}마리 <span class="muted small">좌1 → 우1</span></h2><div class="wrap"><table><tr><th>번호</th><th>칸</th><th>상태</th><th>분만예정</th></tr>${l.map(a=>`<tr><td class="n">${link(a)}</td><td class="n">${esc(a.pen)}</td><td class="n">${stt(a)}</td>${dd(a)}</tr>`).join('')}</table></div></div>`};
 V.calving=()=>{
- const l=cows.filter(a=>a.br.preg==='임신').map(a=>({a,d:days(pd(a.br.due),today)})).sort((x,y)=>x.d-y.d||penRank(x.a.pen)-penRank(y.a.pen));
+ const l=cows.filter(a=>a.br.preg==='임신').map(a=>({a,d:days(pd(a.br.due),today)})).filter(x=>x.d<=90).sort((x,y)=>x.d-y.d||penRank(x.a.pen)-penRank(y.a.pen));
  const done=(DATA.calvings||[]).filter(c=>(c.actual||c.birth)>='2026-01-01').sort((x,y)=>(y.actual||y.birth).localeCompare(x.actual||x.birth));
- return `<div class="card"><h2>분만예정 ${l.length}마리</h2><div class="wrap"><table><tr><th>예정</th><th>남은일</th><th>칸</th><th>번호</th><th>정액</th></tr>${l.map(x=>`<tr><td class="n">${md(x.a.br.due)}</td><td class="n">${x.d<0?`<span class="pill red">${-x.d}일 지남</span>`:x.d+'일'}</td><td class="n">${esc(x.a.pen)}</td><td class="n">${link(x.a)}</td><td class="n">${esc(x.a.br.aiKpn)}</td></tr>`).join('')}</table></div></div>
+ return `<div class="card"><h2>분만예정 ${l.length}마리 <span class="muted small">90일 이내</span></h2><div class="wrap"><table><tr><th>예정</th><th>남은일</th><th>칸</th><th>번호</th><th>정액</th></tr>${l.map(x=>`<tr><td class="n">${md(x.a.br.due)}</td><td class="n">${x.d<0?`<span class="pill red">${-x.d}일 지남</span>`:x.d+'일'}</td><td class="n">${esc(x.a.pen)}</td><td class="n">${link(x.a)}</td><td class="n">${esc(x.a.br.aiKpn)}</td></tr>`).join('')}</table></div></div>
  <div class="card"><h2>분만완료 <span class="muted small">2026년 ${done.length}마리</span></h2><div class="wrap"><table><tr><th>분만일</th><th>어미</th><th>새끼</th><th>성별</th><th>KPN</th></tr>${done.map(c=>`<tr><td class="n">${md(c.actual||c.birth)}</td><td class="n">${byKey[c.mom+'5']||A.find(a=>a.id4===c.mom)?link(A.find(a=>a.id4===c.mom)):esc(c.mom)}</td><td class="n">${esc(c.calf)}</td><td>${esc(c.sex)}</td><td class="n">${esc(c.kpn)}</td></tr>`).join('')}</table></div></div>`};
 
 V.check=()=>{
