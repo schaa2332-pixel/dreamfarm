@@ -115,6 +115,13 @@ const TABS=[['today','오늘'],['breed','번식'],['calving','분만'],['check',
 $('#tabs').innerHTML=TABS.map(([h,t])=>`<a href="#${h}" data-t="${h}">${t}</a>`).join('');
 
 const V={};
+function waitCard(){
+ const l=A.filter(a=>a.use==='번식'&&months(a)>=14&&(!a.br||['post','open'].includes(aiState(a))));
+ const el=a=>{const lc=a.br&&a.br.lastCalving?pd(a.br.lastCalving):null;return lc?days(today,lc):-1};
+ l.sort((x,y)=>el(y)-el(x)||months(y)-months(x));
+ if(!l.length)return '';
+ const stt=a=>!a.br?'<span class="pill amber">수정 전</span>':aiState(a)==='open'?'<span class="pill amber">공태</span>':'<span class="pill green">수정 대기</span>';
+ return `<div class="card"><h2>수정 대기 ${l.length}마리 <span class="muted small">분만 후 오래된 순</span></h2><div class="wrap"><table class="cmp"><tr><th>번호</th><th>칸</th><th>월령</th><th>상태</th><th>분만 후</th></tr>${l.map(a=>`<tr><td class="n">${link(a)}</td><td class="n">${esc(a.pen)}</td><td class="n">${months(a)}개월</td><td class="n">${stt(a)}</td>${a.br&&a.br.lastCalving?`<td class="n">${days(today,pd(a.br.lastCalving))}일 경과<div class="small muted">분만 ${md(a.br.lastCalving)}</div></td>`:'<td class="n">-</td>'}</tr>`).join('')}</table></div></div>`}
 V.today=()=>{
  const preg=cows.filter(a=>a.br.preg==='임신').map(a=>({a,d:days(pd(a.br.due),today)}));
  const over=preg.filter(x=>x.d<0),soon=preg.filter(x=>x.d>=0&&x.d<=30).sort((x,y)=>x.d-y.d);
@@ -123,8 +130,9 @@ V.today=()=>{
  const rt=A.flatMap(a=>(a.tx||[]).map(t=>({a,t}))).filter(x=>days(today,pd(x.t.date))<=14).sort((x,y)=>y.t.date.localeCompare(x.t.date));
  const wait=cows.filter(a=>aiState(a)==='post'||aiState(a)==='open');
  return `<div class="card"><h2>분만 임박</h2>${over.length+soon.length?`<div class="wrap"><table><tr><th>번호</th><th>칸</th><th>예정</th><th>남은일</th><th>KPN</th></tr>${[...over,...soon].map(x=>`<tr><td class="n">${link(x.a)}</td><td class="n">${esc(x.a.pen)}</td><td class="n">${md(x.a.br.due)}</td><td class="n">${x.d<0?`<span class="pill red">${-x.d}일 지남</span>`:x.d===0?'<span class="pill red">오늘</span>':x.d+'일'}</td><td class="n">${esc(x.a.br.aiKpn)}</td></tr>`).join('')}</table></div>`:'<span class="muted">30일 이내 분만 예정 없음</span>'}</div>
- <div class="card"><h2>어미 백신 적기</h2><div class="small muted" style="margin:-2px 0 8px">분만 후 20~30일에 럼피스킨 백신</div>${vac.length?vac.map(x=>{const on=x.v.st==='적기',dd=on?days(x.v.e,today):days(x.v.s,today);return`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)"><span style="min-width:62px">${link(x.a)}<div class="small muted">${esc(x.a.pen)}</div></span><span style="flex:1"><div style="font-size:15px;white-space:nowrap">${md(iso(x.v.s))} ~ ${md(iso(x.v.e))}</div><div class="small muted">${x.a.br.lastCalving&&days(today,pd(x.a.br.lastCalving))<=60?'분만 '+md(x.a.br.lastCalving):'분만예정 '+md(x.a.br.due)}</div></span><span class="pill ${on?'green':'amber'}" style="font-size:13px;padding:3px 10px;text-align:center;white-space:nowrap">${on?'지금 접종 '+(dd===0?'오늘까지':dd+'일 남음'):dd+'일 뒤'}</span></div>`}).join(''):'<span class="muted">2주 이내 적기 없음</span>'}<p class="small muted" style="margin:8px 0 0">접종일은 마스터 엑셀에 기록합니다.</p></div>
- <div class="card"><h2>최근 2주 치료</h2>${rt.length?`<div class="wrap"><table><tr><th>날짜</th><th>번호</th><th>증상</th></tr>${rt.map(x=>`<tr><td class="n">${md(x.t.date)}</td><td>${link(x.a)}</td><td>${esc(x.t.sym)}</td></tr>`).join('')}</table></div>`:'<span class="muted">기록 없음</span>'}</div>`};
+ ${waitCard()}
+ <div class="card"><h2>최근 2주 치료</h2>${rt.length?`<div class="wrap"><table><tr><th>날짜</th><th>번호</th><th>증상</th></tr>${rt.map(x=>`<tr><td class="n">${md(x.t.date)}</td><td>${link(x.a)}</td><td>${esc(x.t.sym)}</td></tr>`).join('')}</table></div>`:'<span class="muted">기록 없음</span>'}</div>
+ <div class="card"><h2>어미 백신 적기</h2><div class="small muted" style="margin:-2px 0 8px">분만 후 20~30일에 럼피스킨 백신</div>${vac.length?vac.map(x=>{const on=x.v.st==='적기',dd=on?days(x.v.e,today):days(x.v.s,today);return`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)"><span style="min-width:62px">${link(x.a)}<div class="small muted">${esc(x.a.pen)}</div></span><span style="flex:1"><div style="font-size:15px;white-space:nowrap">${md(iso(x.v.s))} ~ ${md(iso(x.v.e))}</div><div class="small muted">${x.a.br.lastCalving&&days(today,pd(x.a.br.lastCalving))<=60?'분만 '+md(x.a.br.lastCalving):'분만예정 '+md(x.a.br.due)}</div></span><span class="pill ${on?'green':'amber'}" style="font-size:13px;padding:3px 10px;text-align:center;white-space:nowrap">${on?'지금 접종 '+(dd===0?'오늘까지':dd+'일 남음'):dd+'일 뒤'}</span></div>`}).join(''):'<span class="muted">2주 이내 적기 없음</span>'}<p class="small muted" style="margin:8px 0 0">접종일은 마스터 엑셀에 기록합니다.</p></div>`};
 
 let FL='all';
 const FILTERS=[['all','전체'],['cow','번식 암소'],['calf','송아지'],['fat','비육'],['dream','드림농장'],['bada','바다농장']];
@@ -180,7 +188,7 @@ V.breed=()=>{
  const ps=a=>{const lc=a.br&&a.br.lastCalving?pd(a.br.lastCalving):null;return lc?`<td class="n">${days(today,lc)}일 경과<div class="small muted">분만 ${md(a.br.lastCalving)}</div></td>`:'<td class="n">-</td>'};
  const card=(t,g,h,w)=>g.length?`<div class="card"><h2>${t} ${g.length}마리 <span class="muted small">${h}</span></h2><div class="wrap"><table class="cmp"><tr><th>번호</th><th>칸</th><th>월령</th><th>상태</th><th>${w?'분만 후':'분만예정'}</th></tr>${g.map(a=>`<tr><td class="n">${link(a)}</td><td class="n">${esc(a.pen)}</td><td class="n">${months(a)}개월</td><td class="n">${stt(a)}</td>${w?ps(a):dd(a)}</tr>`).join('')}</table></div></div>`:'';
  return `<div class="tiles"><div class="tile green"><b>${G[0].length}</b><span>수정 대기</span></div><div class="tile blue"><b>${G[1].filter(a=>a.br&&aiState(a)==='preg').length}</b><span>임신</span></div></div>`+
- card('수정 대기',G[0],'나이 많은 순',true)+card('임신 · 감정 전',G[1],'분만 가까운 순','')+card('육성우',G[2],'14개월 미만')};
+ waitCard()+card('임신 · 감정 전',G[1],'분만 가까운 순','')+card('육성우',G[2],'14개월 미만')};
 V.calving=()=>{
  const l=cows.filter(a=>a.br.preg==='임신').map(a=>({a,d:days(pd(a.br.due),today)})).filter(x=>x.d<=90).sort((x,y)=>x.d-y.d||penRank(x.a.pen)-penRank(y.a.pen));
  const done=(DATA.calvings||[]).filter(c=>days(today,pd(c.actual||c.birth))<=92).sort((x,y)=>(y.actual||y.birth).localeCompare(x.actual||x.birth));
