@@ -174,13 +174,13 @@ V.breed=()=>{
  const grp=a=>{if(months(a)<14)return 2;if(!a.br)return 0;const t=aiState(a);return t==='post'||t==='open'?0:1};
  const byAge=(x,y)=>months(y)-months(x)||penRank(x.pen)-penRank(y.pen);
  const G=[0,1,2].map(g=>l.filter(a=>grp(a)===g).sort(byAge));
- G[1].sort((x,y)=>((x.br&&aiState(x)==='wait')?0:1)-((y.br&&aiState(y)==='wait')?0:1)||byAge(x,y));
+ G[1].sort((x,y)=>((x.br&&aiState(x)==='wait')?0:1)-((y.br&&aiState(y)==='wait')?0:1)||(x.br.due||'9').localeCompare(y.br.due||'9')||byAge(x,y));
  const stt=a=>{if(months(a)<14)return'<span class="pill">육성우</span>';if(!a.br)return'<span class="pill amber">수정 전</span>';const t=aiState(a);return t==='preg'?'<span class="pill blue">임신</span>':t==='open'?'<span class="pill amber">공태</span>':t==='wait'?'<span class="pill">감정 전</span>':'<span class="pill green">수정 대기</span>'};
  const dd=a=>{if(!a.br||!a.br.due||aiState(a)==='post'||months(a)<14)return'<td class="n">-</td>';const d=days(pd(a.br.due),today),p=aiState(a)==='preg';return`<td class="n">${md(a.br.due)}${p?'':'?'}${p?'<div class="small '+(d<0?'red':'muted')+'">'+(d<0?(-d)+'일 지남':d+'일 남음')+'</div>':''}</td>`};
  const ps=a=>{const lc=a.br&&a.br.lastCalving?pd(a.br.lastCalving):null;return lc?`<td class="n">${days(today,lc)}일 경과<div class="small muted">분만 ${md(a.br.lastCalving)}</div></td>`:'<td class="n">-</td>'};
  const card=(t,g,h,w)=>g.length?`<div class="card"><h2>${t} ${g.length}마리 <span class="muted small">${h}</span></h2><div class="wrap"><table class="cmp"><tr><th>번호</th><th>칸</th><th>월령</th><th>상태</th><th>${w?'분만 후':'분만예정'}</th></tr>${g.map(a=>`<tr><td class="n">${link(a)}</td><td class="n">${esc(a.pen)}</td><td class="n">${months(a)}개월</td><td class="n">${stt(a)}</td>${w?ps(a):dd(a)}</tr>`).join('')}</table></div></div>`:'';
  return `<div class="tiles"><div class="tile green"><b>${G[0].length}</b><span>수정 대기</span></div><div class="tile blue"><b>${G[1].filter(a=>a.br&&aiState(a)==='preg').length}</b><span>임신</span></div></div>`+
- card('수정 대기',G[0],'나이 많은 순',true)+card('임신 · 감정 전',G[1],'감정 전이 위','')+card('육성우',G[2],'14개월 미만')};
+ card('수정 대기',G[0],'나이 많은 순',true)+card('임신 · 감정 전',G[1],'분만 가까운 순','')+card('육성우',G[2],'14개월 미만')};
 V.calving=()=>{
  const l=cows.filter(a=>a.br.preg==='임신').map(a=>({a,d:days(pd(a.br.due),today)})).filter(x=>x.d<=90).sort((x,y)=>x.d-y.d||penRank(x.a.pen)-penRank(y.a.pen));
  const done=(DATA.calvings||[]).filter(c=>days(today,pd(c.actual||c.birth))<=92).sort((x,y)=>(y.actual||y.birth).localeCompare(x.actual||x.birth));
