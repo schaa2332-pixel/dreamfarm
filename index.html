@@ -13,7 +13,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121816;--card:#1a2220;--ink:#e8efec;--mute:#93a19c;--line:#2b3733;--blue:#78a8f0;--red:#f0877a;--green:#7fd0a0;--amber:#e3b05c;--chip:#243029;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#121816;--card:#1a2220;--ink:#e8efec;--mute:#93a19c;--line:#2b3733;--blue:#78a8f0;--red:#f0877a;--green:#7fd0a0;--amber:#e3b05c;--chip:#243029;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding-bottom:84px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding:0 0 24px 64px;-webkit-text-size-adjust:100%}
 h1,h2,h3{font-family:var(--disp);font-weight:400;text-wrap:balance;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -22,7 +22,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;text-wrap:balance;margin:0}
 <style>
 #lock{display:none;max-width:420px;margin:0 auto;padding:72px 20px 0}
 body.locked #lock{display:block}
-body.locked header,body.locked main,body.locked nav{display:none}
+body.locked header,body.locked main,body.locked nav,body.locked #gsbox{display:none}
 #lock h1{font-size:34px;margin-bottom:6px}
 #lock p{color:var(--mute);margin:0 0 18px}
 #lock input{width:100%;font:inherit;font-size:20px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);letter-spacing:.2em}
@@ -38,6 +38,7 @@ header h1{font-size:26px}
 header small{color:var(--mute);font-size:12px;text-align:right}
 </style>
 <header><h1>드림농장</h1><small id="asof"></small></header>
+<div id="gsbox" style="max-width:760px;margin:0 auto;padding:0 16px 10px"><input id="gs" type="search" placeholder="번호 4자리로 찾기" autocomplete="off" inputmode="numeric" aria-label="개체 번호 검색"></div>
 
 <style>
 main{max-width:760px;margin:0 auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:14px}
@@ -76,10 +77,10 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-o
 <main id="view"></main>
 
 <style>
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
-nav div{display:flex;width:100%;max-width:760px}
-nav a{flex:1;text-align:center;padding:10px 0 12px;font-size:12.5px;color:var(--mute);text-decoration:none;border-top:3px solid transparent}
-nav a[aria-current="page"]{color:var(--ink);border-top-color:var(--blue);font-weight:700}
+nav{position:fixed;left:0;top:0;bottom:0;width:60px;background:var(--card);border-right:1px solid var(--line);display:flex;padding-top:10px;overflow-y:auto}
+nav div{display:flex;flex-direction:column;width:100%}
+nav a{text-align:center;padding:14px 0;font-size:14px;color:var(--mute);text-decoration:none;border-left:3px solid transparent}
+nav a[aria-current="page"]{color:var(--ink);border-left-color:var(--blue);font-weight:700;background:var(--chip)}
 </style>
 <nav><div id="tabs"></div></nav>
 
@@ -119,8 +120,7 @@ V.today=()=>{
  const vac=cows.map(a=>({a,v:vaccine(a)})).filter(x=>x.v&&(x.v.st==='적기'||(x.v.st.startsWith('대기')&&days(x.v.s,today)<=14)));
  const rt=A.flatMap(a=>(a.tx||[]).map(t=>({a,t}))).filter(x=>days(today,pd(x.t.date))<=14).sort((x,y)=>y.t.date.localeCompare(x.t.date));
  const wait=cows.filter(a=>aiState(a)==='post'||aiState(a)==='open');
- return `<input id="qq" type="search" placeholder="번호 4자리로 바로 찾기" autocomplete="off" inputmode="numeric" aria-label="개체 번호 바로 찾기">
-  <div class="tiles">
+ return `<div class="tiles">
   <button class="tile red" data-t="calving"><b>${over.length}</b><span>분만예정일 지남</span></button>
   <button class="tile blue" data-t="calving"><b>${soon.length}</b><span>30일 이내 분만</span></button>
   <button class="tile amber" data-t="check"><b>${chk.length}</b><span>감정 대상(수정 후 60일)</span></button>
@@ -133,11 +133,10 @@ let FL='all';
 const FILTERS=[['all','전체'],['cow','번식 암소'],['calf','송아지'],['fat','비육'],['dream','드림농장'],['bada','바다농장']];
 const fpass=a=>FL==='all'||(FL==='cow'&&a.sex==='암소'&&a.use==='번식')||(FL==='calf'&&months(a)<8)||(FL==='fat'&&a.pen==='초당 비육동')||(FL==='dream'&&a.reg==='드림농장')||(FL==='bada'&&a.reg==='바다농장');
 V.animals=()=>{
- return `<input id="q" type="search" placeholder="번호 4자리 (예: 2187)" autocomplete="off" inputmode="numeric" aria-label="개체 번호 검색">
- <div class="fchips" id="fch">${FILTERS.map(([k,t])=>`<button class="fchip" data-f="${k}" aria-pressed="${FL===k}">${t}</button>`).join('')}</div>
+ return `<div class="fchips" id="fch" style="margin-top:0">${FILTERS.map(([k,t])=>`<button class="fchip" data-f="${k}" aria-pressed="${FL===k}">${t}</button>`).join('')}</div>
  <div id="res"></div>`};
 function drawRes(q){
- q=q.trim();let list=A;
+ if(!$('#res'))return;q=(q||'').trim();let list=A;
  list=A.filter(fpass);if(q)list=list.filter(a=>a.id4.includes(q)||a.key.includes(q)||(a.id12||'').includes(q));
  list=sortRoute(list);
  $('#res').innerHTML=`<div class="card"><div class="small muted" style="margin-bottom:6px">${list.length}마리${q?'':' (동선 순서: 좌1 → 우1)'}</div><div class="wrap"><table><tr><th>번호</th><th>성별</th><th>월령</th><th>칸</th><th>이력제</th></tr>${list.map(a=>`<tr><td>${link(a)}</td><td>${esc(a.sex)}</td><td>${months(a)}</td><td>${esc(a.pen)}</td><td>${esc(a.reg==='출생신고 전'?'신고 전':a.reg.replace('농장',''))}</td></tr>`).join('')}</table></div></div>`}
@@ -222,12 +221,16 @@ function render(){
  document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.t===t)||0);
  document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.t===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('#view').innerHTML=V[t]();
- if(t==='animals'){const q=$('#q');q.addEventListener('input',()=>{drawRes(q.value);quick(q.value)});drawRes('')}
- if(t==='today'){const q=$('#qq');q.addEventListener('input',()=>quick(q.value))}
+ if(t==='animals')drawRes($('#gs').value)
  window.scrollTo(0,0);
 }
 let detailOpen=null;
 function showDetail(k){detailOpen=k;$('#view').innerHTML=V.detail(k);window.scrollTo(0,0)}
+$('#gs').addEventListener('input',()=>{const v=$('#gs').value.trim();
+ if(!v){detailOpen=null;render();return}
+ detailOpen=null;quick(v);if(detailOpen)return;
+ if(location.hash!=='#animals'){location.hash='#animals';return}
+ drawRes(v)});
 document.addEventListener('click',e=>{
  const fb=e.target.closest('[data-f]');if(fb){FL=fb.dataset.f;render();return}
  const cb=e.target.closest('[data-c]');if(cb){CF=cb.dataset.c;render();return}
@@ -235,7 +238,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-back]')){detailOpen=null;render();return}
  const t=e.target.closest('[data-t]');if(t&&!t.closest('#tabs')){location.hash='#'+t.dataset.t}
 });
-addEventListener('hashchange',()=>{detailOpen=null;render()});
+addEventListener('hashchange',()=>{detailOpen=null;if(location.hash!=='#animals')$('#gs').value='';render()});
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unlock(pw){
  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
