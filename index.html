@@ -13,7 +13,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121816;--card:#1a2220;--ink:#e8efec;--mute:#93a19c;--line:#2b3733;--blue:#78a8f0;--red:#f0877a;--green:#7fd0a0;--amber:#e3b05c;--chip:#243029;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#121816;--card:#1a2220;--ink:#e8efec;--mute:#93a19c;--line:#2b3733;--blue:#78a8f0;--red:#f0877a;--green:#7fd0a0;--amber:#e3b05c;--chip:#243029;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding:0 0 24px 64px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding:0 0 24px 80px;-webkit-text-size-adjust:100%}
 h1,h2,h3{font-family:var(--disp);font-weight:400;text-wrap:balance;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -77,9 +77,9 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-o
 <main id="view"></main>
 
 <style>
-nav{position:fixed;left:0;top:0;bottom:0;width:60px;background:var(--card);border-right:1px solid var(--line);display:flex;padding-top:10px;overflow-y:auto}
+nav{position:fixed;left:0;top:0;bottom:0;width:76px;background:var(--card);border-right:1px solid var(--line);display:flex;padding-top:10px;overflow-y:auto}
 nav div{display:flex;flex-direction:column;width:100%}
-nav a{text-align:center;padding:14px 0;font-size:14px;color:var(--mute);text-decoration:none;border-left:3px solid transparent}
+nav a{text-align:center;padding:16px 0;font-size:17px;color:var(--mute);text-decoration:none;border-left:3px solid transparent}
 nav a[aria-current="page"]{color:var(--ink);border-left-color:var(--blue);font-weight:700;background:var(--chip)}
 </style>
 <nav><div id="tabs"></div></nav>
@@ -109,7 +109,7 @@ function aiState(a){const ai=pd(a.br.aiDate),lc=pd(a.br.lastCalving);
  if(ai&&(!lc||ai>lc))return'wait';return'post'}
 
 function quick(v){v=v.trim();if(v.length<4)return;const m=A.filter(a=>a.id4===v.slice(0,4)||a.key===v);if(m.length===1)showDetail(m[0].key)}
-const TABS=[['today','오늘'],['animals','개체'],['calving','분만'],['check','감정'],['pens','우방'],['tx','치료'],['feed','사료'],['cull','도축']];
+const TABS=[['today','오늘'],['animals','개체'],['calving','분만'],['check','감정'],['pens','우방'],['tx','치료'],['fat','비육'],['feed','사료'],['cull','도축']];
 $('#tabs').innerHTML=TABS.map(([h,t])=>`<a href="#${h}" data-t="${h}">${t}</a>`).join('');
 
 const V={};
@@ -205,6 +205,12 @@ V.feed=()=>{
  return head+`<div class="card"><h2>사료·조사료 입고</h2><div class="wrap"><table><tr><th>날짜</th><th>종류</th><th>양</th></tr>${f.map(r=>`<tr><td>${md(r.date)}</td><td>${esc(r.kind)}</td><td>${r.kind==='볏짚'?(r.kg/250)+'개 ('+r.kg.toLocaleString()+'kg)':r.kg.toLocaleString()+'kg'}</td></tr>`).join('')}</table></div>
  <p class="small muted" style="margin:8px 0 0">합계: ${Object.entries(tot).map(([k,v])=>k+' '+v.toLocaleString()+'kg').join(' · ')}. 볏짚은 1개 250kg로 계산한 대략값. 산정(번식축사).</p></div>`};
 
+V.fat=()=>{
+ const l=A.filter(a=>a.use==='비육').sort((x,y)=>months(y)-months(x)||x.id4.localeCompare(y.id4));
+ const n=k=>l.filter(a=>a.sex===k).length;
+ const grp=[['초당 비육동',l.filter(a=>a.pen==='초당 비육동')],['산정 (송아지)',l.filter(a=>a.pen!=='초당 비육동')]];
+ return `<div class="tiles"><div class="tile"><b>${l.length}</b><span>비육 전체</span></div><div class="tile"><b>${n('거세')}</b><span>거세 · 수소 ${n('수소')} · 암소 ${n('암소')}</span></div></div>`+
+ grp.map(([t,g])=>g.length?`<div class="card"><h2>${t} <span class="muted small">${g.length}마리</span></h2><div class="wrap"><table><tr><th>번호</th><th>성별</th><th>월령</th><th>이력제</th><th>치료</th></tr>${g.map(a=>{const tx=a.tx&&a.tx.length?a.tx.slice().sort((x,y)=>y.date.localeCompare(x.date))[0]:null;return`<tr><td>${link(a)}</td><td>${esc(a.sex)}</td><td>${months(a)}</td><td>${esc(a.reg==='출생신고 전'?'신고 전':a.reg.replace('농장',''))}</td><td>${tx?md(tx.date):'-'}</td></tr>`}).join('')}</table></div></div>`:'').join('')};
 let CF='all';
 V.cull=()=>{
  const all=DATA.slaughter.slice().sort((x,y)=>y.date.localeCompare(x.date));
