@@ -110,7 +110,7 @@ function aiState(a){const ai=pd(a.br.aiDate),lc=pd(a.br.lastCalving);
  if(ai&&(!lc||ai>lc))return'wait';return'post'}
 
 function quick(v){v=v.trim();if(v.length<4)return;const m=A.filter(a=>a.id4===v.slice(0,4)||a.key===v);if(m.length===1)showDetail(m[0].key)}
-const TABS=[['today','오늘'],['animals','개체'],['calving','분만'],['check','감정'],['pens','우방'],['tx','치료'],['fat','비육'],['feed','사료'],['cull','도축']];
+const TABS=[['today','오늘'],['calving','분만'],['check','감정'],['pens','우방'],['tx','치료'],['fat','비육'],['feed','사료'],['cull','도축'],['animals','개체']];
 $('#tabs').innerHTML=TABS.map(([h,t])=>`<a href="#${h}" data-t="${h}">${t}</a>`).join('');
 
 const V={};
@@ -140,7 +140,11 @@ function drawRes(q){
  if(!$('#res'))return;q=(q||'').trim();let list=A;
  list=A.filter(fpass);if(q)list=list.filter(a=>a.id4.includes(q)||a.key.includes(q)||(a.id12||'').includes(q));
  list=sortRoute(list);
- $('#res').innerHTML=`<div class="card"><div class="small muted" style="margin-bottom:6px">${list.length}마리${q?'':' (동선 순서: 좌1 → 우1)'}</div><div class="wrap"><table><tr><th>번호</th><th>성별</th><th>월령</th><th>칸</th><th>이력제</th></tr>${list.map(a=>`<tr><td>${link(a)}</td><td>${esc(a.sex)}</td><td>${months(a)}</td><td>${esc(a.pen)}</td><td>${esc(a.reg==='출생신고 전'?'신고 전':a.reg.replace('농장',''))}</td></tr>`).join('')}</table></div></div>`}
+ const row=a=>`<tr><td>${link(a)}</td><td>${esc(a.sex)}</td><td>${months(a)}</td><td>${esc(a.pen)}</td><td>${esc(a.reg==='출생신고 전'?'신고 전':a.reg.replace('농장',''))}</td></tr>`;
+ const sec=(t,l)=>l.length?`<div class="card"><h2>${t} <span class="muted small">${l.length}마리</span></h2><div class="wrap"><table><tr><th>번호</th><th>성별</th><th>월령</th><th>칸</th><th>이력제</th></tr>${l.map(row).join('')}</table></div></div>`:'';
+ const br=list.filter(a=>a.use==='번식'),fa=list.filter(a=>a.use!=='번식');
+ $('#res').innerHTML=`<div class="small muted" style="margin:4px 2px 8px">${list.length}마리${q?'':' · 동선 순서: 좌1 → 우1'}</div>`+sec('번식',br)+(br.length&&fa.length?'<div style="height:14px"></div>':'')+sec('비육',fa)+(list.length?'':'<div class="card muted">해당하는 개체가 없습니다.</div>')
+}
 
 const gradeLine=r=>`<tr><td>${esc(r.id4)}</td><td>${fmt(r.date)}</td><td>${esc(r.grade)}</td><td>${r.wt??'-'}</td><td>${r.mar??'-'}</td></tr>`;
 const slTbl=l=>`<div class="wrap"><table><tr><th>번호</th><th>도축</th><th>등급</th><th>도체kg</th><th>근내</th></tr>${l.map(gradeLine).join('')}</table></div>`;
