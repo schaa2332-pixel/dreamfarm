@@ -115,6 +115,7 @@ const TABS=[['today','오늘'],['breed','번식'],['calving','분만'],['check',
 $('#tabs').innerHTML=TABS.map(([h,t])=>`<a href="#${h}" data-t="${h}">${t}</a>`).join('');
 
 const V={};
+const txBlk=(x,drug)=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="muted small" style="min-width:38px">${md(x.t.date)}</span><span style="font-size:17px">${link(x.a)}</span><span class="small muted">${esc(x.a.pen)}</span></div><div style="margin-top:3px;font-size:14px">${esc(x.t.sym)}</div>${drug&&x.t.drug?`<div class="small muted" style="margin-top:2px">${esc(x.t.drug)}</div>`:''}</div>`;
 function waitCard(){
  const l=A.filter(a=>a.use==='번식'&&months(a)>=14&&(!a.br||['post','open'].includes(aiState(a))));
  const el=a=>{const lc=a.br&&a.br.lastCalving?pd(a.br.lastCalving):null;return lc?days(today,lc):-1};
@@ -131,7 +132,7 @@ V.today=()=>{
  const wait=cows.filter(a=>aiState(a)==='post'||aiState(a)==='open');
  return `<div class="card"><h2>분만 임박</h2>${over.length+soon.length?`<div class="wrap"><table><tr><th>번호</th><th>칸</th><th>예정</th><th>남은일</th><th>KPN</th></tr>${[...over,...soon].map(x=>`<tr><td class="n">${link(x.a)}</td><td class="n">${esc(x.a.pen)}</td><td class="n">${md(x.a.br.due)}</td><td class="n">${x.d<0?`<span class="pill red">${-x.d}일 지남</span>`:x.d===0?'<span class="pill red">오늘</span>':x.d+'일'}</td><td class="n">${esc(x.a.br.aiKpn)}</td></tr>`).join('')}</table></div>`:'<span class="muted">30일 이내 분만 예정 없음</span>'}</div>
  ${waitCard()}
- <div class="card"><h2>최근 2주 치료</h2>${rt.length?`<div class="wrap"><table><tr><th>날짜</th><th>번호</th><th>증상</th></tr>${rt.map(x=>`<tr><td class="n">${md(x.t.date)}</td><td>${link(x.a)}</td><td>${esc(x.t.sym)}</td></tr>`).join('')}</table></div>`:'<span class="muted">기록 없음</span>'}</div>
+ <div class="card"><h2>최근 2주 치료</h2>${rt.length?rt.map(x=>txBlk(x,false)).join(''):'<span class="muted">기록 없음</span>'}</div>
  <div class="card"><h2>어미 백신 적기</h2><div class="small muted" style="margin:-2px 0 8px">분만 후 20~30일에 럼피스킨 백신</div>${vac.length?vac.map(x=>{const on=x.v.st==='적기',dd=on?days(x.v.e,today):days(x.v.s,today);return`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)"><span style="min-width:62px">${link(x.a)}<div class="small muted">${esc(x.a.pen)}</div></span><span style="flex:1"><div style="font-size:15px;white-space:nowrap">${md(iso(x.v.s))} ~ ${md(iso(x.v.e))}</div><div class="small muted">${x.a.br.lastCalving&&days(today,pd(x.a.br.lastCalving))<=60?'분만 '+md(x.a.br.lastCalving):'분만예정 '+md(x.a.br.due)}</div></span><span class="pill ${on?'green':'amber'}" style="font-size:13px;padding:3px 10px;text-align:center;white-space:nowrap">${on?'지금 접종 '+(dd===0?'오늘까지':dd+'일 남음'):dd+'일 뒤'}</span></div>`}).join(''):'<span class="muted">2주 이내 적기 없음</span>'}<p class="small muted" style="margin:8px 0 0">접종일은 마스터 엑셀에 기록합니다.</p></div>`};
 
 let FL='all';
@@ -213,7 +214,7 @@ V.pens=()=>{
 
 V.tx=()=>{
  const l=A.flatMap(a=>(a.tx||[]).map(t=>({a,t}))).sort((x,y)=>y.t.date.localeCompare(x.t.date));
- return `<div class="card"><h2>치료 내역 ${l.length}건</h2><div class="wrap"><table><tr><th>날짜</th><th>번호</th><th>증상</th><th>투여</th></tr>${l.map(x=>`<tr><td>${md(x.t.date)}</td><td>${link(x.a)}</td><td>${esc(x.t.sym)}</td><td>${esc(x.t.drug||'-')}</td></tr>`).join('')}</table></div></div>`};
+ return `<div class="card"><h2>치료 내역 ${l.length}건</h2>${l.map(x=>txBlk(x,true)).join('')}</div>`};
 
 function intake(kind){const l=DATA.feed.filter(r=>r.kind===kind).sort((x,y)=>x.date.localeCompare(y.date));
  if(l.length<2)return null;const f=pd(l[0].date),e=pd(l[l.length-1].date),n=days(e,f);
